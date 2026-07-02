@@ -1,0 +1,17 @@
+task: lbti-question-review
+goal: 对 20 道 LBTI 恋爱人格测试题目进行四维度并行评审并输出可执行的逐题重写清单
+pattern: parallel_fanout
+agents:
+- scene-designer
+- nitpicker
+- psychology-analyst
+- relationship-expert
+aggregator: editor-synthesizer
+inputs:
+  questions_file: questions.json
+  global_context: 题库全局假设：受测者处于 3-6 个月稳定关系。共 20 题，用于测量 12 型人格 + 2 特殊型，底层为 15 个维度合并压缩成
+    10 个可测维度。已知问题：中庸选项过多、部分选项假设了题干未交代的背景、部分选项只有干动作缺心理独白、部分题目是抽象讨论型而非场景题、个别题目关系时长与全局假设冲突。
+  per_question_output_schema: 每题输出：判断（OK/小问题/严重）+ 问题定位 + 改写建议
+  final_output_file: question-review.md
+output_dir: .sessions
+rounds: 1

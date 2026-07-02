@@ -20,6 +20,12 @@ DEFAULT_MODEL = "claude-sonnet-4-5"
 _backend_fn = None  # lazy
 
 
+_NO_TOOLS_LIST = (
+    "Bash Read Write Edit MultiEdit NotebookEdit WebFetch WebSearch "
+    "Agent TaskCreate TaskUpdate Grep Glob NotebookRead"
+)
+
+
 def _cli_backend(
     system: str,
     user: str,
@@ -27,15 +33,29 @@ def _cli_backend(
     max_tokens: int = 8000,
     cache_system: bool = True,
 ) -> str:
-    """Call Claude via `claude` CLI. Reuses your Claude Code login."""
+    """Call Claude via `claude` CLI. Reuses your Claude Code login.
+
+    All tools are explicitly disallowed — sub-agents must reply with inline
+    text only. Otherwise Claude Code tries to Write review files and returns
+    only a summary in-band.
+    """
     del max_tokens, cache_system  # CLI doesn't expose these
-    cmd = ["claude", "-p", "--append-system-prompt", system]
+    # Send user prompt via stdin so it's not eaten by the variadic
+    # --disallowedTools option.
+    cmd = [
+        "claude",
+        "-p",
+        "--append-system-prompt",
+        system,
+        "--disallowedTools",
+        _NO_TOOLS_LIST,
+    ]
     if model and model != DEFAULT_MODEL:
         cmd.extend(["--model", model])
-    cmd.append(user)
 
     result = subprocess.run(
         cmd,
+        input=user,
         capture_output=True,
         text=True,
         timeout=900,  # 15 min per agent — some critiques are long

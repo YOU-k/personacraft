@@ -19,6 +19,13 @@ from personacraft.registry import load_persona
 console = Console()
 
 
+_INLINE_ONLY_PREFIX = (
+    "重要：你不能使用任何工具（不要 Write / Read / Bash / 建议写文件）。"
+    "你的完整答案必须作为本次回复的**内联文本**给出。回复长度不设限，"
+    "该长就长，不要压缩成摘要。\n\n---\n\n"
+)
+
+
 def _run_agent(
     persona: Persona,
     task_input: str,
@@ -26,10 +33,11 @@ def _run_agent(
     prior_context: str = "",
 ) -> AgentOutput:
     """Execute one agent and return its output."""
-    user_msg = task_input
+    user_msg = _INLINE_ONLY_PREFIX + task_input
     if prior_context:
         user_msg = (
-            f"以下是本轮开始前，其他 agent 已经给出的评审（供你参考、也可反驳）：\n\n"
+            _INLINE_ONLY_PREFIX
+            + f"以下是本轮开始前，其他 agent 已经给出的评审（供你参考、也可反驳）：\n\n"
             f"{prior_context}\n\n---\n\n"
             f"现在轮到你（{persona.name}）从你的独立视角给出评审：\n\n{task_input}"
         )
@@ -75,7 +83,8 @@ def run_parallel_fanout(
     aggregator = load_persona(orchestration.aggregator, project_root)
     all_outputs = board.render_prior_rounds(orchestration.rounds)
     agg_user = (
-        f"以下是所有 agent 的评审输出。请按你的角色（{aggregator.description}）综合它们，"
+        _INLINE_ONLY_PREFIX
+        + f"以下是所有 agent 的评审输出。请按你的角色（{aggregator.description}）综合它们，"
         f"给出一份最终的、可执行的建议。\n\n{all_outputs}\n\n---\n\n"
         f"原始任务输入回顾（供你参考）：\n\n{task_input}"
     )

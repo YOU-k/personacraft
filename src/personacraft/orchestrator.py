@@ -28,11 +28,17 @@ def resolve_inputs(orchestration: Orchestration, project_root: Path) -> str:
     chunks = [f"# 任务目标\n\n{orchestration.goal}\n"]
     for name, value in orchestration.inputs.items():
         chunks.append(f"\n## {name}\n")
-        maybe_path = project_root / value
-        if maybe_path.exists() and maybe_path.is_file():
-            chunks.append(maybe_path.read_text(encoding="utf-8"))
-        else:
-            chunks.append(value)
+        # Only try as file path if it plausibly looks like one (short, no newlines).
+        # Otherwise treat as inline string.
+        if len(value) < 250 and "\n" not in value:
+            try:
+                maybe_path = project_root / value
+                if maybe_path.is_file():
+                    chunks.append(maybe_path.read_text(encoding="utf-8"))
+                    continue
+            except OSError:
+                pass  # value contains chars that aren't valid path
+        chunks.append(value)
     return "\n".join(chunks)
 
 
