@@ -25,11 +25,24 @@ ls examples/lbti_review/.sessions/*/
 ```bash
 git clone git@github.com:you-k/personacraft.git
 cd personacraft
-pip install -e ".[dev]"
+pip install -e .
+```
 
-# 需要 ANTHROPIC_API_KEY
+## LLM 后端（二选一）
+
+**CLI 后端**（默认，免费）—— 复用你已经登录的 Claude Code：
+```bash
+which claude  # 得能找到 claude 命令
+# 不需要任何 API key
+```
+
+**API 后端**（更快，付费）—— 直连 Anthropic SDK：
+```bash
+pip install -e ".[api]"
 export ANTHROPIC_API_KEY=sk-ant-...
 ```
+
+强制切后端：`export PERSONACRAFT_BACKEND=cli`（或 `api`）。否则自动挑：有 API key → API；否则 → CLI；都没有 → 报错。
 
 ## 核心概念
 

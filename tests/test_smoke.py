@@ -54,3 +54,20 @@ def test_cli_help_runs():
     assert result.returncode == 0
     assert "plan" in result.stdout
     assert "run" in result.stdout
+
+
+def test_backend_selection_env_forcing(monkeypatch):
+    """PERSONACRAFT_BACKEND=cli should force CLI backend even if API key present."""
+    import personacraft.llm as llm
+
+    llm._backend_fn = None  # reset memoization
+    monkeypatch.setenv("PERSONACRAFT_BACKEND", "cli")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-would-normally-pick-api")
+    monkeypatch.setattr("shutil.which", lambda name: "/fake/claude" if name == "claude" else None)
+    assert llm.current_backend_name() == "cli"
+
+    llm._backend_fn = None
+    monkeypatch.setenv("PERSONACRAFT_BACKEND", "api")
+    assert llm.current_backend_name() == "api"
+
+    llm._backend_fn = None  # cleanup

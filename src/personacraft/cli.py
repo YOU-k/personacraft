@@ -16,6 +16,7 @@ from rich.table import Table
 
 from personacraft import __version__
 from personacraft.architect import plan as architect_plan
+from personacraft.llm import current_backend_name
 from personacraft.orchestrator import load_orchestration, run as orchestrator_run
 from personacraft.registry import list_personas
 
@@ -30,8 +31,12 @@ console = Console()
 
 @app.command()
 def version() -> None:
-    """Print version."""
+    """Print version and active LLM backend."""
     console.print(f"personacraft {__version__}")
+    try:
+        console.print(f"backend: {current_backend_name()}")
+    except RuntimeError as e:
+        console.print(f"[yellow]backend: not available[/yellow]  ({e})")
 
 
 @app.command("plan")
